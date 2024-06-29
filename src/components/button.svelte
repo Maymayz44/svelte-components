@@ -1,0 +1,127 @@
+<script lang="ts">
+  export let text = 'Button';
+  export let color: 'primary' | 'secondary' | 'green' | 'red' | 'yellow' = 'primary';
+  export let icon: null | string = null;
+</script>
+
+<style lang="scss">
+  @use 'sass:color';
+  // @import '../styles/theme.scss';
+
+  button {
+    $foreground-color: #ffffff;
+
+    border: {
+      style: solid;
+      color: #0000;
+      width: 1px;
+    };
+    padding: 10px 15px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition:  background-color .125s, color .125s, border-color .125s, scale .075s;
+    box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
+    color: $foreground-color;
+    outline: none;
+
+    &:active {
+      scale: 0.95;
+    }
+
+    #icon {
+      margin-right: 10px;
+    }
+
+    // THEMES
+        
+    &.primary {
+      $primary-color: #400075;
+
+      // COLOR BLOCK
+      $border-color: color.scale($primary-color, $lightness: 30%);
+      background-color: $primary-color;
+      border-color: $border-color;
+
+      &:hover, &:active {
+        background-color: color.scale($primary-color, $lightness: -15%);
+        color: color.scale($foreground-color, $lightness: -15%);
+        border-color: color.scale($border-color, $lightness: 15%);
+      }
+      // \COLOR BLOCK
+    }
+
+    &.secondary {
+      $primary-color: #2b2d2f;
+
+      // COLOR BLOCK
+      $border-color: color.scale($primary-color, $lightness: 30%);
+      background-color: $primary-color;
+      border-color: $border-color;
+
+      &:hover, &:active {
+        background-color: color.scale($primary-color, $lightness: -15%);
+        color: color.scale($foreground-color, $lightness: -15%);
+        border-color: color.scale($border-color, $lightness: 15%);
+      }
+      // \COLOR BLOCK
+    }
+
+    &.red {
+      $primary-color: #750000;
+
+      // COLOR BLOCK
+      $border-color: color.scale($primary-color, $lightness: 30%);
+      background-color: $primary-color;
+      border-color: $border-color;
+
+      &:hover, &:active {
+        background-color: color.scale($primary-color, $lightness: -15%);
+        color: color.scale($foreground-color, $lightness: -15%);
+        border-color: color.scale($border-color, $lightness: 15%);
+      }
+      // \COLOR BLOCK
+    }
+
+    &.green {
+      $primary-color: #157500;
+
+      // COLOR BLOCK
+      $border-color: color.scale($primary-color, $lightness: 30%);
+      background-color: $primary-color;
+      border-color: $border-color;
+
+      &:hover, &:active {
+        background-color: color.scale($primary-color, $lightness: -15%);
+        color: color.scale($foreground-color, $lightness: -15%);
+        border-color: color.scale($border-color, $lightness: 15%);
+      }
+      // \COLOR BLOCK
+    }
+
+    &.yellow {
+      $primary-color: #756f00;
+
+      // COLOR BLOCK
+      $border-color: color.scale($primary-color, $lightness: 30%);
+      background-color: $primary-color;
+      border-color: $border-color;
+
+      &:hover, &:active {
+        background-color: color.scale($primary-color, $lightness: -15%);
+        color: color.scale($foreground-color, $lightness: -15%);
+        border-color: color.scale($border-color, $lightness: 15%);
+      }
+      // \COLOR BLOCK
+    }
+  }
+</style>
+
+<button id="main" class="{color}">
+  {#if icon}
+    <i id="icon" style="" class="fa-regular {icon}"/>
+  {/if}
+  <span>{text}</span>
+</button>
