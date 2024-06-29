@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let enabled = false;
+  export let toggled = false;
   export let style: "checkbox" | "toggle";
 </script>
 
@@ -7,8 +7,8 @@
   @use 'sass:color';
 
   $foreground-color: #ffffff;
-  $disabled-color: #2b2d2f;
-  $enabled-color: #400075;
+  $untoggled-color: #2b2d2f;
+  $toggled-color: #400075;
   $color-transition-duration: .125s;
   $base-transition:
     background-color $color-transition-duration,
@@ -19,20 +19,30 @@
   button {
     cursor: pointer;
     user-select: none;
-    background-color: $disabled-color;
+    background-color: $untoggled-color;
     color: $foreground-color;
+    $border-color: color.scale($untoggled-color, $lightness: 30%);
     border: {
       style: solid;
-      color: color.scale($disabled-color, $lightness: 30%);
+      color: $border-color;
       width: 1px;
     };
     transition: $base-transition;
-    outline: none;
+    outline: solid 1px #0000;
     box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
+    box-sizing: border-box;
+
+    &:active {
+      transform: translateY(1px) translateX(1px);
+    }
+
+    &:focus-visible {
+      outline-color: color.scale($border-color, $lightness: 50%);
+    }
 
     &:hover, &:active {
-      $border-color: color.scale($disabled-color, $lightness: 30%);
-      background-color: color.scale($disabled-color, $lightness: -15%);
+      $border-color: color.scale($untoggled-color, $lightness: 30%);
+      background-color: color.scale($untoggled-color, $lightness: -15%);
       color: color.scale($foreground-color, $lightness: -15%);
       border-color: color.scale($border-color, $lightness: 15%);
       
@@ -41,37 +51,37 @@
       }
     }
     
-    &.enabled {
-      $border-color: color.scale($enabled-color, $lightness: 30%);
+    &.toggled {
+      $border-color: color.scale($toggled-color, $lightness: 30%);
 
-      background-color: $enabled-color;
+      background-color: $toggled-color;
       border-color: $border-color;
 
       &:hover, &:active {
-        background-color: color.scale($enabled-color, $lightness: -15%);
+        background-color: color.scale($toggled-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
+      }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
       }
     }
   }
 
   .checkbox {
     border-radius: 4px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     height: 20px;
     aspect-ratio: 1/1;
-
-    &:active {
-      scale: 0.94;
-    }
 
     & i {
       opacity: 0;
       transition: opacity 0.1s;
     }
 
-    &.enabled i {
+    &.toggled i {
       opacity: 1;
     }
   }
@@ -93,19 +103,15 @@
       transition: $base-transition, transform 0.1s ease-in-out;
     }
     
-    &.enabled {
+    &.toggled {
       & .pill {
         transform: translateX(11px);
       }
     }
-
-    &:active {
-      scale: 0.96;
-    }
   }
 </style>
 
-<button class="{style} {enabled ? 'enabled' : null}" on:click={() => enabled = !enabled}>
+<button class="{style} {toggled ? 'toggled' : null}" on:click={() => toggled = !toggled}>
   {#if style == 'checkbox'}
     <i class="fa-solid fa-check"></i>
   {:else if style == 'toggle'}

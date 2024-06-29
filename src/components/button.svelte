@@ -22,17 +22,19 @@
     font-size: 16px;
     font-family: 'Inter', sans-serif;
     cursor: pointer;
-    transition:  background-color .125s, color .125s, border-color .125s, scale .075s;
+    transition:  background-color .125s, color .125s, border-color .125s, transform .075s;
     box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
     color: $foreground-color;
-    outline: none;
+    outline: solid #0000 1px;
+    white-space: nowrap;
+    box-sizing: border-box;
 
     &:active {
-      scale: 0.95;
+      transform: translateY(1px) translateX(1px);
     }
 
     #icon {
-      margin-right: 10px;
+      margin-right: 5px;
     }
 
     // THEMES
@@ -50,6 +52,10 @@
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
       }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
+      }
       // \COLOR BLOCK
     }
 
@@ -65,6 +71,10 @@
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
+      }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
       }
       // \COLOR BLOCK
     }
@@ -82,6 +92,10 @@
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
       }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
+      }
       // \COLOR BLOCK
     }
 
@@ -98,6 +112,10 @@
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
       }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
+      }
       // \COLOR BLOCK
     }
 
@@ -113,6 +131,10 @@
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
+      }
+
+      &:focus-visible {
+        outline-color: color.scale($border-color, $lightness: 50%);
       }
       // \COLOR BLOCK
     }
