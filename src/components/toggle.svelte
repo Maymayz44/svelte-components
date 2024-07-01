@@ -3,6 +3,16 @@
   export let style: "checkbox" | "toggle";
 </script>
 
+<button class="{style} {toggled ? 'toggled' : null}" on:click={() => toggled = !toggled}>
+  {#if style == 'checkbox'}
+    <i class="fa-solid fa-check"></i>
+  {:else if style == 'toggle'}
+    <div class="pill"></div>
+  {:else}
+    &nbsp;
+  {/if}
+</button>
+
 <style lang="scss">
   @use 'sass:color';
   @use 'sass:math';
@@ -111,13 +121,3 @@
     }
   }
 </style>
-
-<button class="{style} {toggled ? 'toggled' : null}" on:click={() => toggled = !toggled}>
-  {#if style == 'checkbox'}
-    <i class="fa-solid fa-check"></i>
-  {:else if style == 'toggle'}
-    <div class="pill"></div>
-  {:else}
-    &nbsp;
-  {/if}
-</button>

@@ -28,13 +28,15 @@
     outline: solid #0000 1px;
     white-space: nowrap;
     box-sizing: border-box;
+    display: flex;
 
     &:active {
       transform: translateY(1px) translateX(1px);
     }
 
-    #icon {
+    & i {
       margin-right: 5px;
+      font-size: 20px;
     }
 
     // THEMES
@@ -143,7 +145,8 @@
 
 <button id="main" class="{color}">
   {#if icon}
-    <i id="icon" style="" class="fa-regular {icon}"/>
+    <!-- <i class="fa-regular fa-{icon}"/> -->
+    <i class="ph ph-{icon}"></i>
   {/if}
   <span>{text}</span>
 </button>

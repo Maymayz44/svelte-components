@@ -51,6 +51,11 @@
     &:active {
       transform: translateY(1px) translateX(1px);
     }
+
+    &::placeholder {
+      appearance: none;
+      opacity: 0.5;
+    }
   }
 </style>
 

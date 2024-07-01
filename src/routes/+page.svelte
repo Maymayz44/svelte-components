@@ -3,6 +3,51 @@
   import Toggle from "../components/toggle.svelte";
   import Textbox from "../components/textbox.svelte";
   import Selectbox from "../components/selectbox.svelte";
+
+  const selectOptions1 = [
+    {
+      id: 1,
+      title: "Movement",
+      options: [
+        {
+          id: 3,
+          displayText: 'Move right very long description hehehaha',
+          icon: 'arrow-right',
+        },
+        {
+          id: 4,
+          displayText: 'Move left',
+          icon: 'arrow-left',
+        },
+        {
+          id: 5,
+          displayText: 'Move up',
+          icon: 'arrow-up',
+        },
+        {
+          id: 6,
+          displayText: 'Move down',
+          icon: 'arrow-down',
+        },
+      ]
+    },
+    {
+      id: 2,
+      title: 'Rotation',
+      options: [
+        {
+          id: 1,
+          displayText: 'Rotate clockwise',
+          icon: 'arrow-clockwise',
+        },
+        {
+          id: 2,
+          displayText: 'Rotate counter-clockwise',
+          icon: 'arrow-counter-clockwise',
+        },
+      ]
+    },
+  ];
 </script>
 
 <style lang="scss">
@@ -45,11 +90,11 @@
     <Textbox/>
   </div>
   <div class="checkbox">
-    <span>Select a value</span>
-    <Selectbox/>
+    <span>Operation</span>
+    <Selectbox placeholder="Select..." groups={selectOptions1} empty={true}/>
   </div>
   <div id="button-group">
-    <Button text="Save" color="primary" icon="fa-floppy-disk"></Button>
+    <Button text="Save" color="primary" icon="floppy-disk-back"></Button>
     <Button text="Close" color="secondary" icon=""/>
     <Button text="Delete" color="secondary" icon=""/>
   </div>
