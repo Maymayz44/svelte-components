@@ -5,6 +5,7 @@
 
 <style lang="scss">
   @use 'sass:color';
+  @use 'sass:math';
 
   $foreground-color: #ffffff;
   $untoggled-color: #2b2d2f;
@@ -92,7 +93,7 @@
     $padding-x: 4px;
     width: $width;
     height: $pill-width + ($padding-x * 2);
-    border-radius: $width / 2;
+    border-radius: math.div($width, 2);
     padding: 0 $padding-x;
 
     & .pill {
