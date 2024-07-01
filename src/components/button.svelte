@@ -4,6 +4,14 @@
   export let icon: null | string = null;
 </script>
 
+<button id="main" class="{color}">
+  {#if icon}
+    <!-- <i class="fa-regular fa-{icon}"/> -->
+    <i class="ph ph-{icon}"></i>
+  {/if}
+  <span>{text}</span>
+</button>
+
 <style lang="scss">
   @use 'sass:color';
   // @import '../styles/theme.scss';
@@ -142,11 +150,3 @@
     }
   }
 </style>
-
-<button id="main" class="{color}">
-  {#if icon}
-    <!-- <i class="fa-regular fa-{icon}"/> -->
-    <i class="ph ph-{icon}"></i>
-  {/if}
-  <span>{text}</span>
-</button>

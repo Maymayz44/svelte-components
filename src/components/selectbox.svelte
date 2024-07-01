@@ -124,6 +124,7 @@
     {/if}
   </ul>
 </main>
+
 <style lang="scss">
   @use 'sass:color';
 

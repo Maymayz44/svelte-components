@@ -2,6 +2,8 @@
 
 </script>
 
+<input type="text" placeholder="This is a text box"/>
+
 <style lang="scss">
   @use 'sass:color';
 
@@ -58,5 +60,3 @@
     }
   }
 </style>
-
-<input type="text" placeholder="This is a text box"/>
