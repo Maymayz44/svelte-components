@@ -12,7 +12,7 @@
   }
 </script>
 
-<button class="{style} {toggled && 'toggled'}" {disabled} on:click={handleClick}>
+<button class:toggled class="{style}" {disabled} on:click={handleClick}>
   {#if style == 'checkbox'}
     <i class="ph ph-check"></i>
   {:else if style == 'toggle'}

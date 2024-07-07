@@ -15,7 +15,7 @@
     id: number;
     title?: string;
     options: Option[];
-  }[] = [];
+  }[] | null = null;
   export let selection: Selection = {};
   export let selectionMulti: Selection[] = [];
   export let empty = false;
@@ -26,14 +26,10 @@
 
   import clickOutside from "$lib/click_outside";
   import jQuery from "jquery";
-  import { onMount } from "svelte";
+  import { px } from "$lib";
 
   let element: HTMLElement;
   let isOptionsOpen = false;
-
-  onMount(() => {
-    jQuery(element).width(Math.max(width, 40));
-  });
 
   function setOptionsOpen(value: boolean) {
     isOptionsOpen = value;
@@ -81,20 +77,21 @@
 <main
   use:clickOutside on:click_outside={() => setOptionsOpen(false)}
   bind:this={element}
+  style:width={px(Math.max(width, 40))}
 >
   <button on:click={() => setOptionsOpen(!isOptionsOpen)} {disabled}>
     {#if groups}
-      {@const option = groups.find(group => group.id == selection.groupId)
+      {@const selectedOption = groups.find(group => group.id == selection.groupId)
         ?.options.find(option => option.id == selection.optionId)}
-      {#if option?.icon}<i class="ph ph-{option?.icon}"></i>{/if}
-      <span class="{!option ? 'placeholder' : ''}">{option ? option.displayText : placeholder}</span>
+      {#if selectedOption?.icon}<i class="ph ph-{selectedOption?.icon}"></i>{/if}
+      <span class:placeholder={!selectedOption}>{selectedOption ? selectedOption.displayText : placeholder}</span>
     {:else}
-      <span>{options.find(option => option.id == selection.optionId)?.displayText ?? ''}</span>
+      {@const selectedOption = options.find(option => option.id == selection.optionId)}
+      <span class:placeholder={!selectedOption}>{selectedOption ? selectedOption.displayText : placeholder}</span>
     {/if}
-    <!-- <i class="fa-solid fa-chevron-down"/> -->
     <i class="ph ph-caret-up-down"></i>
   </button>
-  <ul class="{isOptionsOpen ? 'open' : ''}">
+  <ul class:open={isOptionsOpen}>
     {#if empty}
       <li class="option">
         <button on:click={() => selectOption(0)}>
@@ -288,6 +285,7 @@
         text-align: left;
         outline: 1px solid #0000;
         height: 24.8px;
+        align-items: center;
 
         & span {
           overflow: hidden;

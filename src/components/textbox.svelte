@@ -2,24 +2,26 @@
   export let value = '';
   export let placeholder = '';
   export let disabled = false;
-  export let width: number | null = null;
+  export let width: number = 250;
   export let multiline = false;
-  export let height: number | null = null;
+  export let height: number = 28;
   export let resize: 'none' | 'both' | 'vertical' | 'horizontal' = 'none';
   export let prefix: string | null = null;
   export let suffix: string | null = null;
+
+  import { px } from '$lib';
 </script>
 
 <main
   class:prefix
   class:suffix
-  style:width={Math.max(width ?? 250, 50) + 'px'}
+  style:width={px(Math.max(width, 50))}
 >
   {#if multiline}
     <textarea
       class:resize-none={resize == 'none'}
       style:resize
-      style:height={Math.max(height ?? 28, 28) + 'px'}
+      style:height={px(Math.max(height, 28))}
       {placeholder}
       {disabled}
     >{value}</textarea>

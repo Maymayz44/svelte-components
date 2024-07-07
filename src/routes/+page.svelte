@@ -91,7 +91,7 @@
   </div>
   <div class="checkbox">
     <span>Name</span>
-    <Textbox value="1200 value" placeholder="Type..." prefix="$" suffix="/h" disabled/>
+    <Textbox value="1200 value" placeholder="Type..." prefix="$" suffix="/h"/>
   </div>
   <div class="checkbox">
     <span>Operation</span>
