@@ -1,81 +1,92 @@
 <script lang="ts">
-  type OptionList = {
+  type Option = {
     id: number;
     displayText: string;
     icon?: string;
-  }[];
-
-  type OptionGroupList = {
-    id: number;
-    title?: string;
-    options: OptionList;
-  }[];
+  };
 
   type Selection = {
     optionId?: number;
     groupId?: number;
-    displayText?: string;
-    icon?: string;
-  }
+  };
 
-  export let options: OptionList = [];
-  //  [
-  //   {
-  //     id: 1,
-  //     displayText: 'Rotate clockwise',
-  //     icon: 'arrow-rotate-right',
-  //   },
-  //   {
-  //     id: 2,
-  //     displayText: 'Rotate counter-clockwise',
-  //     icon: 'arrow-rotate-left',
-  //   },
-  //   {
-  //     id: 3,
-  //     displayText: 'Cherry',
-  //     icon: 'fa-apple-whole',
-  //   },
-  // ];
-  export let groups: OptionGroupList = [];
+  export let options: Option[] = [];
+  export let groups: {
+    id: number;
+    title?: string;
+    options: Option[];
+  }[] = [];
   export let selection: Selection = {};
+  export let selectionMulti: Selection[] = [];
   export let empty = false;
   export let placeholder: string = '';
+  export let disabled = false;
+  export let width = 250;
+  export let multi = false;
 
   import clickOutside from "$lib/click_outside";
   import jQuery from "jquery";
+  import { onMount } from "svelte";
 
+  let element: HTMLElement;
   let isOptionsOpen = false;
-  let list: HTMLElement;
+
+  onMount(() => {
+    jQuery(element).width(Math.max(width, 40));
+  });
 
   function setOptionsOpen(value: boolean) {
     isOptionsOpen = value;
 
     if (!isOptionsOpen) {
       setTimeout(() => {
-        !isOptionsOpen && jQuery(list).css('visibility', 'hidden');
+        !isOptionsOpen && jQuery(element).find('ul')
+          .css('visibility', 'hidden');
       }, 100);
     } else {
-      jQuery(list).css('visibility', 'visible');
+      jQuery(element).find('ul')
+        .css('visibility', 'visible');
     }
   }
 
   function selectOption(optionId: number, groupId?: number) {
-    selection.optionId = optionId;
-    groupId && (selection.groupId = groupId);
-    selection = selection;
+    if (multi) {
+      const selectedIndex = selectionMulti
+        .findIndex(selection =>
+          selection.optionId == optionId
+          && ((!groupId) || selection.groupId == groupId));
+
+      if (selectedIndex) {
+        selectionMulti = selectionMulti.filter((x, index) => index != selectedIndex);
+      } else {
+        const currSelect: Selection = {};
+        currSelect.optionId = optionId;
+        groupId && (currSelect.groupId = groupId);
+      
+        selectionMulti = [...selectionMulti, currSelect];
+      }
+    } else {
+      const selectionObject = selection as Selection;
+
+      selectionObject.optionId = optionId;
+      groupId && (selectionObject.groupId = groupId);
+
+      selection = selection;
+    }
 
     setOptionsOpen(false);
   }
 </script>
 
-<main use:clickOutside on:click_outside={() => setOptionsOpen(false)}>
-  <button on:click={() => setOptionsOpen(!isOptionsOpen)}>
+<main
+  use:clickOutside on:click_outside={() => setOptionsOpen(false)}
+  bind:this={element}
+>
+  <button on:click={() => setOptionsOpen(!isOptionsOpen)} {disabled}>
     {#if groups}
       {@const option = groups.find(group => group.id == selection.groupId)
         ?.options.find(option => option.id == selection.optionId)}
-      {#if option?.icon}
-        <i class="ph ph-{option?.icon}"/>
-      {/if}
+      {#if option?.icon}<i class="ph ph-{option?.icon}"></i>{/if}
       <span class="{!option ? 'placeholder' : ''}">{option ? option.displayText : placeholder}</span>
     {:else}
       <span>{options.find(option => option.id == selection.optionId)?.displayText ?? ''}</span>
@@ -83,7 +94,7 @@
     <!-- <i class="fa-solid fa-chevron-down"/> -->
     <i class="ph ph-caret-up-down"></i>
   </button>
-  <ul class="{isOptionsOpen ? 'open' : ''}" bind:this={list}>
+  <ul class="{isOptionsOpen ? 'open' : ''}">
     {#if empty}
       <li class="option">
         <button on:click={() => selectOption(0)}>
@@ -96,7 +107,7 @@
         <li class="option">
           <button on:click={() => selectOption(option.id)}>
             {#if option.icon}
-              <i class="ph ph-{option.icon}"/>
+              <i class="ph ph-{option.icon}"></i>
             {/if}
             <span>{option.displayText}</span>
           </button>
@@ -105,17 +116,13 @@
     {:else}
       {#each groups as group, i (group.id)}
         {#if i > 0 || group.title}
-          {#if group.title}
-            <li class="group-title">{group.title}</li>
-          {/if}
+          {#if group.title}<li class="group-title">{group.title}</li>{/if}
           <li class="spacer"></li>
         {/if}
         {#each group.options as option (option.id)}
           <li class="option">
             <button on:click={() => selectOption(option.id, group.id)}>
-              {#if option.icon}
-                <i class="ph ph-{option.icon}"/>
-              {/if}
+              {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
               <span>{option.displayText}</span>
             </button>
           </li>
@@ -133,7 +140,6 @@
   $border-color: color.scale($secondary-color, $lightness: 30%);
   $color-transition-duration: .125s;
   $button-height: 28px;
-  $button-width: 250px;
 
   main {
     position: relative;
@@ -149,7 +155,7 @@
     font-family: 'Inter', sans-serif;
     outline: 1px solid #0000;
     height: $button-height;
-    width: $button-width;
+    width: 100%;
     border: {
       style: solid;
       radius: 6px;
@@ -166,7 +172,12 @@
     cursor: pointer;
     box-sizing: border-box;
 
-    &:hover, &:active {
+    &[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &:hover:not([disabled]), &:active:not([disabled]) {
       $border-color: color.scale($secondary-color, $lightness: 30%);
       background-color: color.scale($secondary-color, $lightness: -15%);
       color: color.scale($foreground-color, $lightness: -15%);
@@ -177,7 +188,7 @@
       }
     }
 
-    &:active {
+    &:active:not([disabled]) {
       transform: translateY(1px) translateX(1px);
     }
 
@@ -223,7 +234,7 @@
     outline: 1px solid #0000;
     box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
     top: $button-height;
-    width: $button-width;
+    width: 100%;
     box-sizing: border-box;
     transition:
       opacity 0.1s ease-in-out,

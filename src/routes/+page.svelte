@@ -59,7 +59,7 @@
 
   #button-group {
     display: flex;
-    width: 275px;
+    width: 325px;
     justify-content: space-evenly;
     align-self: flex-end;
     margin-top: 20px;
@@ -83,20 +83,24 @@
   </div>
   <div class="checkbox">
     <span>This is a different checkbox</span>
-    <Toggle style="toggle"/>
+    <Toggle style="toggle" toggled disabled/>
   </div>
   <div class="checkbox">
-    <span>This is a text input</span>
-    <Textbox/>
+    <span>Name</span>
+    <Textbox value="1200 value" placeholder="Type..." multiline height={50}/>
+  </div>
+  <div class="checkbox">
+    <span>Name</span>
+    <Textbox value="1200 value" placeholder="Type..." prefix="$" suffix="/h" disabled/>
   </div>
   <div class="checkbox">
     <span>Operation</span>
-    <Selectbox placeholder="Select..." groups={selectOptions1} empty={true}/>
+    <Selectbox placeholder="Select..." groups={selectOptions1} empty/>
   </div>
   <div id="button-group">
     <Button text="Save" color="primary" icon="floppy-disk-back"></Button>
-    <Button text="Close" color="secondary" icon=""/>
-    <Button text="Delete" color="secondary" icon=""/>
+    <Button text="Close" color="secondary" icon="x" disabled/>
+    <Button text="Delete" color="secondary" icon="trash"/>
   </div>
   <!-- <Button text="Save" type="green" icon="fa-floppy-disk"/>
   <Button text="Close" type="yellow" icon="fa-x"/>

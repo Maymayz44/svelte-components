@@ -1,11 +1,20 @@
 <script lang="ts">
   export let toggled = false;
   export let style: "checkbox" | "toggle";
+  export let disabled = false;
+
+  import { createEventDispatcher } from "svelte";
+  const dispatch = createEventDispatcher();
+
+  function handleClick(event: Event) {
+    toggled = !toggled;
+    dispatch('change', toggled);
+  }
 </script>
 
-<button class="{style} {toggled ? 'toggled' : null}" on:click={() => toggled = !toggled}>
+<button class="{style} {toggled && 'toggled'}" {disabled} on:click={handleClick}>
   {#if style == 'checkbox'}
-    <i class="fa-solid fa-check"></i>
+    <i class="ph ph-check"></i>
   {:else if style == 'toggle'}
     <div class="pill"></div>
   {:else}
@@ -43,7 +52,7 @@
     box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
     box-sizing: border-box;
 
-    &:active {
+    &:active:not([disabled]) {
       transform: translateY(1px) translateX(1px);
     }
 
@@ -51,7 +60,7 @@
       outline-color: color.scale($border-color, $lightness: 50%);
     }
 
-    &:hover, &:active {
+    &:hover:not([disabled]), &:active:not([disabled]) {
       $border-color: color.scale($untoggled-color, $lightness: 30%);
       background-color: color.scale($untoggled-color, $lightness: -15%);
       color: color.scale($foreground-color, $lightness: -15%);
@@ -68,7 +77,7 @@
       background-color: $toggled-color;
       border-color: $border-color;
 
-      &:hover, &:active {
+      &:hover:not([disabled]), &:active:not([disabled]) {
         background-color: color.scale($toggled-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
@@ -77,6 +86,11 @@
       &:focus-visible {
         outline-color: color.scale($border-color, $lightness: 50%);
       }
+    }
+
+    &[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   }
 
