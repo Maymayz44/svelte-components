@@ -1,13 +1,12 @@
 <script lang="ts">
+  import clickOutside from "$lib/click_outside";
+  import jQuery from "jquery";
+  import { px } from "$lib";
+
   type Option = {
     id: number;
     displayText: string;
     icon?: string;
-  };
-
-  type Selection = {
-    optionId?: number;
-    groupId?: number;
   };
 
   export let options: Option[] = [];
@@ -16,24 +15,18 @@
     title?: string;
     options: Option[];
   }[] | null = null;
-  export let selection: Selection = {};
-  export let selectionMulti: Selection[] = [];
+  export let selection: number | null = null;
+  export let selectionMulti: number[] = [];
   export let empty = false;
   export let placeholder: string = '';
   export let disabled = false;
   export let width = 250;
   export let multi = false;
 
-  import clickOutside from "$lib/click_outside";
-  import jQuery from "jquery";
-  import { px } from "$lib";
-
   let element: HTMLElement;
   let isOptionsOpen = false;
 
-  function setOptionsOpen(value: boolean) {
-    isOptionsOpen = value;
-
+  $: if (element) {
     if (!isOptionsOpen) {
       setTimeout(() => {
         !isOptionsOpen && jQuery(element).find('ul')
@@ -41,60 +34,88 @@
       }, 100);
     } else {
       jQuery(element).find('ul')
-        .css('visibility', 'visible');
+        .css('visibility', 'visible')
+        .scrollTop(0);
+    }
+  }
+  
+  function selectOption(optionId: number | null = null) {
+    isOptionsOpen = false;
+
+    if (optionId === null) {
+      selection = null;
+      selectionMulti = [];
+      return;
+    }
+
+    if (multi) {
+      const selectedIndex = selectionMulti.findIndex(selection => selection == optionId);
+
+      if (selectedIndex != -1) {
+        selectionMulti = selectionMulti.filter((_, index) => index != selectedIndex);
+      } else {
+        selectionMulti = [...selectionMulti, optionId];
+      }
+    } else {
+      selection = optionId;
     }
   }
 
-  function selectOption(optionId: number, groupId?: number) {
-    if (multi) {
-      const selectedIndex = selectionMulti
-        .findIndex(selection =>
-          selection.optionId == optionId
-          && ((!groupId) || selection.groupId == groupId));
-
-      if (selectedIndex) {
-        selectionMulti = selectionMulti.filter((x, index) => index != selectedIndex);
-      } else {
-        const currSelect: Selection = {};
-        currSelect.optionId = optionId;
-        groupId && (currSelect.groupId = groupId);
-      
-        selectionMulti = [...selectionMulti, currSelect];
-      }
+  function getAllOptions() {
+    if (groups) {
+      return groups?.map(group => group.options).reduce((a, b) => [...a, ...b]);
     } else {
-      const selectionObject = selection as Selection;
-
-      selectionObject.optionId = optionId;
-      groupId && (selectionObject.groupId = groupId);
-
-      selection = selection;
+      return options;
     }
-
-    setOptionsOpen(false);
   }
 </script>
 
+<!-- {#snippet option(option: Option | null)}
+  {#if option}
+    <li class="option">
+      <button on:click={() => selectOption(option.id)}>
+        {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
+        <span>{option.displayText}</span>
+      </button>
+    </li>
+  {:else}
+    <li class="option">
+      <button on:click={() => selectOption(0)}>
+        <span class="placeholder">{placeholder}</span>
+      </button>
+    </li>
+  {/if}
+{/snippet} -->
+
 <main
-  use:clickOutside on:click_outside={() => setOptionsOpen(false)}
+  use:clickOutside on:click_outside={() => isOptionsOpen = false}
   bind:this={element}
   style:width={px(Math.max(width, 40))}
 >
-  <button on:click={() => setOptionsOpen(!isOptionsOpen)} {disabled}>
-    {#if groups}
-      {@const selectedOption = groups.find(group => group.id == selection.groupId)
-        ?.options.find(option => option.id == selection.optionId)}
-      {#if selectedOption?.icon}<i class="ph ph-{selectedOption?.icon}"></i>{/if}
-      <span class:placeholder={!selectedOption}>{selectedOption ? selectedOption.displayText : placeholder}</span>
+  <button on:click={() => isOptionsOpen = !isOptionsOpen} {disabled}>
+    {#if multi}
+      {@const allOptions = getAllOptions()}
+      {@const selectedOptions = selectionMulti.length ? selectionMulti
+        .map(selection => allOptions
+          .filter(option => option.id == selection))
+        .reduce((a, b) => [...a, ...b])
+        : []}
+      {#if selectedOptions[0]?.icon}<i class="ph ph-{selectedOptions[0]?.icon}"></i>{/if}
+      <span class:placeholder={selectedOptions.length == 0} class="selected-text">{selectedOptions.length > 0 ? selectedOptions[0].displayText : placeholder}</span>
+      <span class="multi-extra">{selectedOptions.length > 1 ? '+' + (selectedOptions.length - 1) : ''}</span>
     {:else}
-      {@const selectedOption = options.find(option => option.id == selection.optionId)}
-      <span class:placeholder={!selectedOption}>{selectedOption ? selectedOption.displayText : placeholder}</span>
+      {@const selectedOption = getAllOptions().find(option => option.id == selection)}
+      {#if selectedOption?.icon}<i class="ph ph-{selectedOption?.icon}"></i>{/if}
+      <span class:placeholder={!selectedOption}>
+        {selectedOption ? selectedOption.displayText : placeholder}
+      </span>
     {/if}
     <i class="ph ph-caret-up-down"></i>
   </button>
   <ul class:open={isOptionsOpen}>
     {#if empty}
       <li class="option">
-        <button on:click={() => selectOption(0)}>
+        <button on:click={() => selectOption()}>
           <span class="placeholder">{placeholder}</span>
         </button>
       </li>
@@ -103,11 +124,10 @@
       {#each options as option (option.id)}
         <li class="option">
           <button on:click={() => selectOption(option.id)}>
-            {#if option.icon}
-              <i class="ph ph-{option.icon}"></i>
-            {/if}
+            {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
             <span>{option.displayText}</span>
-          </button>
+              {#if multi && selectionMulti.includes(option.id)}<i class="ph ph-check"></i>{/if}
+            </button>
         </li>
       {/each}
     {:else}
@@ -118,9 +138,10 @@
         {/if}
         {#each group.options as option (option.id)}
           <li class="option">
-            <button on:click={() => selectOption(option.id, group.id)}>
+            <button on:click={() => selectOption(option.id)}>
               {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
               <span>{option.displayText}</span>
+              {#if multi && selectionMulti.includes(option.id)}<i class="ph ph-check"></i>{/if}
             </button>
           </li>
         {/each}
@@ -169,48 +190,58 @@
     cursor: pointer;
     box-sizing: border-box;
 
-    &[disabled] {
+    &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    &:hover:not([disabled]), &:active:not([disabled]) {
+    &:hover:not(:disabled), &:active:not(:disabled) {
       $border-color: color.scale($secondary-color, $lightness: 30%);
       background-color: color.scale($secondary-color, $lightness: -15%);
       color: color.scale($foreground-color, $lightness: -15%);
       border-color: color.scale($border-color, $lightness: 15%);
 
-      & i:last-child {
+      & > i:last-child {
         color: color.scale($border-color, $lightness: 45%);
       }
     }
 
-    &:active:not([disabled]) {
+    &:active:not(:disabled) {
       transform: translateY(1px) translateX(1px);
     }
 
-    & span {
-      flex: 1;
+    & > span {
       text-align: left;
       font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
 
-      &.placeholder {
-        opacity: 0.5;
+      &.multi-extra {
+        flex-shrink: 0;
+        margin-left: 4px;
+      }
+
+      &.selected-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &.placeholder {
+          opacity: 0.5;
+        }
       }
     }
 
-    & i:last-child {
+    & > i:first-child {
+      margin-right: 4px;
+      align-self: center;
+    }
+
+    & > i:last-child {
       font-size: 14px;
+      margin-left: 4px;
       color: color.scale($border-color, $lightness: 30%);
       transition: 
         color $color-transition-duration;
-    }
-
-    & i:not(:last-child) {
-      padding-right: 4px;
     }
     
     &:focus-visible {
@@ -263,12 +294,6 @@
     }
 
     & li {
-      transition: 
-        background-color $color-transition-duration,
-        color $color-transition-duration,
-        border-color $color-transition-duration,
-        transform .075s;
-
       &.option button {
         display: flex;
         padding: 4px;
@@ -286,18 +311,24 @@
         outline: 1px solid #0000;
         height: 24.8px;
         align-items: center;
-
+        transition: 
+          background-color $color-transition-duration,
+          color $color-transition-duration,
+          border-color $color-transition-duration,
+          transform .075s;
+        
         & span {
           overflow: hidden;
           white-space: nowrap;
           text-overflow: ellipsis;
+          flex: 1;
 
           &.placeholder {
             opacity: 0.5;
           }
         }
 
-        &:hover {
+        &:hover, &:active {
           background-color: color.scale($secondary-color, $lightness: -15%);
           color: color.scale($foreground-color, $lightness: -15%);
         }
@@ -308,8 +339,12 @@
           outline-color: color.scale($border-color, $lightness: 50%);
         }
 
-        & i {
-          padding-right: 4px;
+        & i:first-child {
+          margin-right: 4px;
+        }
+
+        & i:last-child {
+          margin-left: 4px;
         }
 
         &:active {

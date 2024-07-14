@@ -3,6 +3,8 @@
   import Toggle from "../components/toggle.svelte";
   import Textbox from "../components/textbox.svelte";
   import Selectbox from "../components/selectbox.svelte";
+  import Radiobutton from "../components/radiobutton.svelte";
+  import { writable } from "svelte/store";
 
   const selectOptions1 = [
     {
@@ -48,6 +50,9 @@
       ]
     },
   ];
+
+  let selectedId = writable(1);
+  let selectedFruit = writable(null);
 </script>
 
 <style lang="scss">
@@ -74,6 +79,19 @@
       flex: 1;
     }
   }
+
+  .radio {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+
+    & > div > div {
+      display: flex;
+      justify-content: space-between;
+      width: 250px;
+      margin: 5px 0;
+    }
+  }
 </style>
 
 <main>
@@ -94,11 +112,40 @@
     <Textbox value="1200 value" placeholder="Type..." prefix="$" suffix="/h"/>
   </div>
   <div class="checkbox">
+    <span>Quantity</span>
+    <Textbox value="0"/>
+  </div>
+  <div class="checkbox">
     <span>Operation</span>
-    <Selectbox placeholder="Select..." groups={selectOptions1} empty/>
+    <Selectbox placeholder="Select..." groups={selectOptions1} empty multi/>
+  </div>
+  <div class="radio">
+    <span>Select one</span>
+    <div>
+      <div>
+        <span>For each item</span>
+        <Radiobutton bind:selectedId id={1} disabled/>
+      </div>
+      <div>
+        <span>For each group</span>
+        <Radiobutton bind:selectedId id={2} on:change={(event) => console.log('option no: ' + event.detail)}/>
+      </div>
+      <div>
+        <span>For every dollar</span>
+        <Radiobutton bind:selectedId id={3}/>
+      </div>
+      <div>
+        <span>For every dollar</span>
+        <Radiobutton bind:selectedId={selectedFruit} id={1}/>
+      </div>
+      <div>
+        <span>For every dollar</span>
+        <Radiobutton bind:selectedId={selectedFruit} id={2}/>
+      </div>
+    </div>
   </div>
   <div id="button-group">
-    <Button text="Save" color="primary" icon="floppy-disk-back"></Button>
+    <Button text="Save" color="primary" icon="floppy-disk-back" on:click={() => console.log('save')}/>
     <Button text="Close" color="secondary" icon="x" disabled/>
     <Button text="Delete" color="secondary" icon="trash"/>
   </div>

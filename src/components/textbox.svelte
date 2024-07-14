@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { px } from '$lib';
+
   export let value = '';
   export let placeholder = '';
   export let disabled = false;
@@ -8,8 +10,6 @@
   export let resize: 'none' | 'both' | 'vertical' | 'horizontal' = 'none';
   export let prefix: string | null = null;
   export let suffix: string | null = null;
-
-  import { px } from '$lib';
 </script>
 
 <main

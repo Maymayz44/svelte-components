@@ -3,12 +3,9 @@
   export let color: 'primary' | 'secondary' | 'green' | 'red' | 'yellow' = 'primary';
   export let icon: null | string = null;
   export let disabled: boolean = false;
-
-  import { createEventDispatcher } from "svelte";
-  const dispatch = createEventDispatcher();
 </script>
 
-<button id="main" class="{color}" {disabled} on:click={() => dispatch('click')}>
+<button id="main" class="{color}" {disabled} on:click>
   {#if icon}<i class="ph-bold ph-{icon}"></i>{/if}
   <span>{text}</span>
 </button>
@@ -39,12 +36,12 @@
     display: flex;
     align-items: center;
 
-    &[disabled] {
+    &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    &:active:not([disabled]) {
+    &:active:not(:disabled) {
       transform: translateY(1px) translateX(1px);
     }
 
@@ -63,7 +60,7 @@
       background-color: $primary-color;
       border-color: $border-color;
 
-      &:hover:not([disabled]), &:active:not([disabled]) {
+      &:hover:not(:disabled), &:active:not(:disabled) {
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
@@ -83,7 +80,7 @@
       background-color: $primary-color;
       border-color: $border-color;
 
-      &:hover:not([disabled]), &:active:not([disabled]) {
+      &:hover:not(:disabled), &:active:not(:disabled) {
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
@@ -103,7 +100,7 @@
       background-color: $primary-color;
       border-color: $border-color;
 
-      &:hover:not([disabled]), &:active:not([disabled]) {
+      &:hover:not(:disabled), &:active:not(:disabled) {
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
@@ -123,7 +120,7 @@
       background-color: $primary-color;
       border-color: $border-color;
 
-      &:hover:not([disabled]), &:active:not([disabled]) {
+      &:hover:not(:disabled), &:active:not(:disabled) {
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
@@ -143,7 +140,7 @@
       background-color: $primary-color;
       border-color: $border-color;
 
-      &:hover:not([disabled]), &:active:not([disabled]) {
+      &:hover:not(:disabled), &:active:not(:disabled) {
         background-color: color.scale($primary-color, $lightness: -15%);
         color: color.scale($foreground-color, $lightness: -15%);
         border-color: color.scale($border-color, $lightness: 15%);
