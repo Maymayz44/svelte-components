@@ -104,20 +104,35 @@
     <Toggle style="toggle" toggled disabled/>
   </div>
   <div class="checkbox">
-    <span>Name</span>
-    <Textbox value="1200 value" placeholder="Type..." multiline height={50}/>
+    <span>Description</span>
+    <Textbox
+      value="So this is the description that can be typed in this text box so you can have long descriptions to write and stuff like it's pretty cool to do this"
+      placeholder="Type..."
+      multiline
+      height={50}
+      resize="vertical"
+    />
   </div>
   <div class="checkbox">
-    <span>Name</span>
-    <Textbox value="1200 value" placeholder="Type..." prefix="$" suffix="/h"/>
+    <span>Salary</span>
+    <Textbox value="1200" placeholder="Type..." prefix="$" suffix="/h"/>
   </div>
   <div class="checkbox">
     <span>Quantity</span>
-    <Textbox value="0"/>
+    <Textbox value="0" number/>
   </div>
   <div class="checkbox">
     <span>Operation</span>
     <Selectbox placeholder="Select..." groups={selectOptions1} empty multi/>
+  </div>
+  <div class="checkbox">
+    <span>Interval</span>
+    <Selectbox
+      placeholder="x"
+      options={[{ id: 1, displayText: "15" }, { id: 2, displayText: "30" }, { id: 3, displayText: "60" }]}
+      suffix="minutes"
+      prefix="Every"
+    />
   </div>
   <div class="radio">
     <span>Select one</span>
