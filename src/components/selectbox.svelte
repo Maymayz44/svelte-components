@@ -1,5 +1,5 @@
 <script lang="ts">
-  import clickOutside from "$lib/click_outside";
+  import clickOutside from "$lib/events/click_outside";
   import jQuery from "jquery";
   import { px } from "$lib";
 
@@ -21,7 +21,10 @@
   export let placeholder: string = '';
   export let disabled = false;
   export let width = 250;
+  export let maxHeight = 150;
   export let multi = false;
+  export let prefix: string | null = null;
+  export let suffix: string | null = null;
 
   let element: HTMLElement;
   let isOptionsOpen = false;
@@ -38,7 +41,7 @@
         .scrollTop(0);
     }
   }
-  
+
   function selectOption(optionId: number | null = null) {
     isOptionsOpen = false;
 
@@ -68,6 +71,10 @@
       return options;
     }
   }
+
+  function close() {
+    isOptionsOpen = false
+  }
 </script>
 
 <!-- {#snippet option(option: Option | null)}
@@ -88,11 +95,12 @@
 {/snippet} -->
 
 <main
-  use:clickOutside on:click_outside={() => isOptionsOpen = false}
+  use:clickOutside on:click_outside={close}
   bind:this={element}
   style:width={px(Math.max(width, 40))}
 >
   <button on:click={() => isOptionsOpen = !isOptionsOpen} {disabled}>
+    {#if prefix}<span class="prefix">{prefix}</span>{/if}
     {#if multi}
       {@const allOptions = getAllOptions()}
       {@const selectedOptions = selectionMulti.length ? selectionMulti
@@ -100,19 +108,22 @@
           .filter(option => option.id == selection))
         .reduce((a, b) => [...a, ...b])
         : []}
-      {#if selectedOptions[0]?.icon}<i class="ph ph-{selectedOptions[0]?.icon}"></i>{/if}
-      <span class:placeholder={selectedOptions.length == 0} class="selected-text">{selectedOptions.length > 0 ? selectedOptions[0].displayText : placeholder}</span>
-      <span class="multi-extra">{selectedOptions.length > 1 ? '+' + (selectedOptions.length - 1) : ''}</span>
+      {#if selectedOptions[0]?.icon}<i class="ph ph-{selectedOptions[0]?.icon} selected-icon"></i>{/if}
+      <span class:placeholder={selectedOptions.length == 0} class="selected-text">
+        {selectedOptions.length > 0 ? selectedOptions[0].displayText : placeholder}
+      </span>
+      {#if selectedOptions.length > 1}<span class="multi-extra">{selectedOptions.length > 1 ? '+' + (selectedOptions.length - 1) : ''}</span>{/if}
     {:else}
       {@const selectedOption = getAllOptions().find(option => option.id == selection)}
-      {#if selectedOption?.icon}<i class="ph ph-{selectedOption?.icon}"></i>{/if}
-      <span class:placeholder={!selectedOption}>
+      {#if selectedOption?.icon}<i class="ph ph-{selectedOption?.icon} selected-icon"></i>{/if}
+      <span class:placeholder={!selectedOption} class="selected-text">
         {selectedOption ? selectedOption.displayText : placeholder}
       </span>
     {/if}
+    {#if suffix}<span class="suffix">{suffix}</span>{/if}
     <i class="ph ph-caret-up-down"></i>
   </button>
-  <ul class:open={isOptionsOpen}>
+  <ul class:open={isOptionsOpen} tabindex="-1" style:max-height={px(Math.max(maxHeight, 35))}>
     {#if empty}
       <li class="option">
         <button on:click={() => selectOption()}>
@@ -216,7 +227,6 @@
 
       &.multi-extra {
         flex-shrink: 0;
-        margin-left: 4px;
       }
 
       &.selected-text {
@@ -231,14 +241,12 @@
       }
     }
 
-    & > i:first-child {
-      margin-right: 4px;
+    & > i.selected-icon {
       align-self: center;
     }
 
     & > i:last-child {
       font-size: 14px;
-      margin-left: 4px;
       color: color.scale($border-color, $lightness: 30%);
       transition: 
         color $color-transition-duration;
@@ -246,6 +254,22 @@
     
     &:focus-visible {
       outline-color: color.scale($border-color, $lightness: 50%);
+    }
+
+    & > * {
+      margin: 0 2px;
+    }
+
+    & > :first-child {
+      margin-left: 0;
+    }
+
+    & > :last-child {
+      margin-right: 0;
+    }
+
+    & .prefix, & .suffix {
+      opacity: 0.5;
     }
   }
 
@@ -273,7 +297,6 @@
     z-index: 1000;
     visibility: hidden;
     background-color: $secondary-color;
-    max-height: 150px;
     overflow-y: auto;
 
     border: {
