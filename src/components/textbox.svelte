@@ -10,6 +10,7 @@
   export let resize: 'none' | 'both' | 'vertical' | 'horizontal' = 'none';
   export let prefix: string | null = null;
   export let suffix: string | null = null;
+  export let number: boolean = false;
 </script>
 
 <main
@@ -26,9 +27,15 @@
       {disabled}
     >{value}</textarea>
   {:else}
-    {#if prefix}<div><span>{prefix}</span></div>{/if}
+    {#if prefix}<div class="prefix"><span>{prefix}</span></div>{/if}
     <input type="text" bind:value {placeholder} {disabled}/>
-    {#if suffix}<div><span>{suffix}</span></div>{/if}
+    {#if suffix}<div class="suffix"><span>{suffix}</span></div>{/if}
+    {#if number}
+      <div class="number-buttons">
+        <div><i class="ph ph-plus"></i></div>
+        <div><i class="ph ph-minus"></i></div>
+      </div>
+    {/if}
   {/if}
 </main>
 
@@ -50,7 +57,7 @@
     box-shadow: rgba(0, 0, 0, 0.5) 0 4px 6px;
     border-radius: 6px;
 
-    &:has(textarea) {
+    &:has(textarea:not(.resize-none)) {
       border-radius: 6px 6px 0 6px;
     }
 
@@ -72,50 +79,134 @@
       cursor: not-allowed;
     }
 
-    &.prefix {
-      & input {
-        border: {
-          radius: 0 6px 6px 0;
-          width: 1px 1px 1px 0;
-        };
-        padding: 0 $padding-x 0 calc($padding-x / 2);
+    & > * {
+      border: {
+        radius: 0;
+        width: 1px 0 1px 0;
       }
 
-      & div:first-child {
+      &:first-child {
         border: {
           radius: 6px 0 0 6px;
           width: 1px 0 1px 1px;
-        };
-        padding: 0 calc($padding-x / 2) 0 $padding-x;
-      }
-    }
-
-    &.suffix {
-      & input {
-        border: {
-          radius: 6px 0 0 6px;
-          width: 1px 0 1px 1px;
-        };
-        padding: 0 calc($padding-x / 2) 0 $padding-x;
+        }
       }
 
-      & div:last-child {
+      &:last-child {
         border: {
           radius: 0 6px 6px 0;
           width: 1px 1px 1px 0;
-        };
-        padding: 0 $padding-x 0 calc($padding-x / 2);
+        }
+      }
+      
+      &:first-child:last-child {
+        border: {
+          radius: 6px;
+          width: 1px;
+        }
       }
     }
 
-    &.prefix.suffix {
-      & input {
-        border: {
-          radius: 0;
-          width: 1px 0 1px 0;
-        };
+    & .number-buttons {
+      display: flex;
+      flex-direction: column;
+      border-width: 1px;
+      padding: 0;
+
+      & > div {
+        border: none;
+        flex: 1;
+        padding: 0 6px;
+        cursor: pointer;
+
+        &:first-child {
+          border: {
+            style: solid;
+            radius: 0 6px 0 0;
+            width: 0 0 1px 0;
+            color: $border-color;
+          };
+        }
+
+        &:last-child {
+          border-radius: 0 0 6px 0;
+        }
+
+        & i {
+          font-size: 7px;
+        }
       }
     }
+
+    & .prefix span, & .suffix span {
+      opacity: 0.5;
+    }
+
+    // &.prefix {
+    //   & input {
+    //     border: {
+    //       radius: 0 6px 6px 0;
+    //       width: 1px 1px 1px 0;
+    //     };
+    //     padding: 0 $padding-x 0 calc($padding-x / 2);
+    //   }
+
+    //   & div.prefix {
+    //     border: {
+    //       radius: 6px 0 0 6px;
+    //       width: 1px 0 1px 1px;
+    //     };
+    //     padding: 0 calc($padding-x / 2) 0 $padding-x;
+
+    //     & span {
+    //       opacity: 0.5;
+    //     }
+    //   }
+    // }
+
+    // &.suffix {
+    //   & input {
+    //     border: {
+    //       radius: 6px 0 0 6px;
+    //       width: 1px 0 1px 1px;
+    //     };
+    //     padding: 0 calc($padding-x / 2) 0 $padding-x;
+    //   }
+
+    //   & div.suffix {
+    //     border: {
+    //       radius: 0 6px 6px 0;
+    //       width: 1px 1px 1px 0;
+    //     };
+    //     padding: 0 $padding-x 0 calc($padding-x / 2);
+
+    //     & span {
+    //       opacity: 0.5;
+    //     }
+
+    //     &:not(:last-child) {
+    //       border: {
+    //         radius: 0px;
+    //       };
+    //     }
+    //   }
+    // }
+
+    // &.prefix.suffix {
+    //   & input {
+    //     border: {
+    //       radius: 0;
+    //       width: 1px 0 1px 0;
+    //     };
+    //     padding: 0 calc($padding-x / 2) 0 calc($padding-x / 2);
+    //   }
+    // }
+
+    // & div.number-buttons {
+    //   border: {
+    //     radius: 0 6px 6px 0;
+    //   }
+    // }
   }
 
   input, textarea {
@@ -131,8 +222,6 @@
     flex: 1;
     border: {
       style: solid;
-      radius: 6px;
-      width: 1px;
       color: $border-color;
     };
     transition: 
@@ -170,7 +259,7 @@
     padding: 5px 8px;
 
     &:not(.resize-none) {
-      border-radius: 6px 6px 0 6px;
+      border-radius: 6px 6px 0 6px !important;
     }
 
     &:focus {
@@ -183,8 +272,6 @@
     align-items: center;
     border: {
       style: solid;
-      radius: 6px;
-      width: 1px;
       color: $border-color;
     }
     background-color: $secondary-color;
