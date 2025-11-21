@@ -298,6 +298,13 @@
     visibility: hidden;
     background-color: $secondary-color;
     overflow-y: auto;
+    
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     border: {
       style: solid;

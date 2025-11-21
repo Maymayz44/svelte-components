@@ -257,6 +257,13 @@
 
   textarea {
     padding: 5px 8px;
+    
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     &:not(.resize-none) {
       border-radius: 6px 6px 0 6px !important;

@@ -162,7 +162,7 @@
   <div id="button-group">
     <Button text="Save" color="primary" icon="floppy-disk-back" on:click={() => console.log('save')}/>
     <Button text="Close" color="secondary" icon="x" disabled/>
-    <Button text="Delete" color="secondary" icon="trash"/>
+    <Button text="Delete" color="red" icon="trash"/>
   </div>
   <!-- <Button text="Save" type="green" icon="fa-floppy-disk"/>
   <Button text="Close" type="yellow" icon="fa-x"/>
