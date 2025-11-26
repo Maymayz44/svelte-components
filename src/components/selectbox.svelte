@@ -99,7 +99,7 @@
   bind:this={element}
   style:width={px(Math.max(width, 40))}
 >
-  <button on:click={() => isOptionsOpen = !isOptionsOpen} {disabled}>
+  <button on:mousedown={() => isOptionsOpen = !isOptionsOpen} {disabled}>
     {#if prefix}<span class="prefix">{prefix}</span>{/if}
     {#if multi}
       {@const allOptions = getAllOptions()}
@@ -126,7 +126,7 @@
   <ul class:open={isOptionsOpen} tabindex="-1" style:max-height={px(Math.max(maxHeight, 35))}>
     {#if empty}
       <li class="option">
-        <button on:click={() => selectOption()}>
+        <button on:mouseup={() => selectOption()}>
           <span class="placeholder">{placeholder}</span>
         </button>
       </li>
@@ -134,7 +134,7 @@
     {#if !groups}
       {#each options as option (option.id)}
         <li class="option">
-          <button on:click={() => selectOption(option.id)}>
+          <button on:mouseup={() => selectOption(option.id)}>
             {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
             <span>{option.displayText}</span>
               {#if multi && selectionMulti.includes(option.id)}<i class="ph ph-check"></i>{/if}
@@ -149,7 +149,7 @@
         {/if}
         {#each group.options as option (option.id)}
           <li class="option">
-            <button on:click={() => selectOption(option.id)}>
+            <button on:mouseup={() => selectOption(option.id)}>
               {#if option.icon}<i class="ph ph-{option.icon}"></i>{/if}
               <span>{option.displayText}</span>
               {#if multi && selectionMulti.includes(option.id)}<i class="ph ph-check"></i>{/if}
